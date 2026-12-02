@@ -1,4 +1,4 @@
-const CACHE = 'specks-hive-v1'
+const CACHE = 'specks-hive-v2'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -21,6 +21,22 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+  // Audio is cached the first time it plays, not during install.
+  if (url.pathname.endsWith('.mp3')) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached
+        return fetch(request).then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone()
+            caches.open(CACHE).then((cache) => cache.put(request, copy))
+          }
+          return response
+        })
+      }),
+    )
+    return
+  }
   event.respondWith(
     fetch(request)
       .then((response) => {
