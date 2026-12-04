@@ -1,4 +1,4 @@
-const CACHE = 'specks-hive-v4'
+const CACHE = 'specks-hive-v5'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
